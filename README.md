@@ -1,15 +1,12 @@
 ﻿# ML_Project
 
  this script looks for unusual projects
- the abnormalities are:
- A large percentage of code being added in the first commit
-
-A high percentage of generic commit messages
-
-Unusually large commits
-
-Very few commits combined with a large first commit
-
+ it looks for:
+hours spent
+active commit days
+the numbers of commits
+lines in total
+ 
  to run this script you need: 
  1.pandas
  2.python
