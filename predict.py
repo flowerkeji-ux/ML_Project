@@ -29,11 +29,7 @@ results = df[df["warning"]].sort_values(
 print(results[[
     "project_id",
     "hours_spent",
-    "active_commit_days",
-    "num_commits",
-    "lines_added_total",
-    "lines_per_hour",
-    "warning"
+  
 ]])
 
 results.to_csv("predictions.csv", index=False)
