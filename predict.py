@@ -1,31 +1,39 @@
 import pandas as pd
+from sklearn.ensemble import RandomForestRegressor
 
-df = pd.read_csv("test.csv")
+train = pd.read_csv("train.csv")
+test = pd.read_csv("test.csv")
 
-df["hours_per_active_day"] = (
-    df["hours_spent"] / df["active_commit_days"].replace(0, pd.NA)
+y = train["hours_spent"]
+
+X_train = train.drop(
+    columns=["project_id", "hours_spent", "log_hours", "hours_bucket"],
+    errors="ignore"
 )
 
-df["lines_per_hour"] = (
-    df["lines_added_total"] / df["hours_spent"].replace(0, pd.NA)
+X_test = test.drop(
+    columns=["project_id", "hours_spent", "log_hours", "hours_bucket"],
+    errors="ignore"
 )
 
-limit = df["lines_per_hour"].quantile(0.90)
+X_train = pd.get_dummies(X_train)
+X_test = pd.get_dummies(X_test)
 
-df["warning"] = (
-    (df["hours_per_active_day"] > 24 * df["num_commit_authors"]) |
-    (df["lines_per_hour"] > limit) |
-    ((df["active_commit_days"] == 0) & (df["hours_spent"] > 0))
-
-
+X_train, X_test = X_train.align(
+    X_test, join="left", axis=1, fill_value=0
 )
 
-results = df[df["warning"]].sort_values(
-    "lines_per_hour", ascending=False
-)
+model = RandomForestRegressor(n_estimators=200, random_state=42)
 
-predictions = results[["project_id", "hours_spent"]]
+model.fit(X_train, y)
 
-print(predictions)
+predicted_hours = model.predict(X_test)
+
+predictions = pd.DataFrame({
+    "project_id": test["project_id"],
+    "predicted_hours": predicted_hours
+})
 
 predictions.to_csv("predictions.csv", index=False)
+
+print(predictions)
