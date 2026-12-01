@@ -1,6 +1,6 @@
 import pandas as pd
 
-df = pd.read_csv("train_data.csv")
+df = pd.read_csv("test.csv")
 
 df["hours_per_active_day"] = (
     df["hours_spent"] / df["active_commit_days"].replace(0, pd.NA)
@@ -20,17 +20,12 @@ df["warning"] = (
 
 )
 
-
 results = df[df["warning"]].sort_values(
     "lines_per_hour", ascending=False
 )
 
+predictions = results[["project_id", "hours_spent"]]
 
-print(results[[
-    "project_id",
-    "hours_spent",
-  
-]])
+print(predictions)
 
-results.to_csv("predictions.csv", index=False)
-
+predictions.to_csv("predictions.csv", index=False)
